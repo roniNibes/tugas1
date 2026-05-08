@@ -1,0 +1,601 @@
+<!doctype html>
+<html lang="id">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Tracking Pengiriman - SITTA UT</title>
+
+    <link rel="stylesheet" href="./css/style.css" />
+
+    <!-- Internal CSS untuk Tracking -->
+    <style>
+      .tracking-wrapper {
+        background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+        min-height: calc(100vh - 140px);
+        padding: 40px 0;
+      }
+
+      .tracking-container {
+        max-width: 900px;
+        margin: 0 auto;
+        padding: 0 20px;
+      }
+
+      /* Search Section */
+      .search-section {
+        background: white;
+        border-radius: 12px;
+        padding: 30px;
+        margin-bottom: 30px;
+        box-shadow: 0 4px 20px rgba(0, 0, 0, 0.1);
+      }
+
+      .search-section h2 {
+        color: #2c3e50;
+        margin-bottom: 20px;
+        font-size: 24px;
+      }
+
+      .search-form {
+        display: flex;
+        gap: 15px;
+        align-items: flex-end;
+      }
+
+      .form-group-search {
+        flex: 1;
+      }
+
+      .form-group-search label {
+        display: block;
+        margin-bottom: 8px;
+        color: #2c3e50;
+        font-weight: 500;
+        font-size: 14px;
+      }
+
+      .form-group-search input {
+        width: 100%;
+        padding: 12px 15px;
+        border: 2px solid #dce0e4;
+        border-radius: 6px;
+        font-size: 15px;
+        transition: border-color 0.3s;
+      }
+
+      .form-group-search input:focus {
+        outline: none;
+        border-color: #3498db;
+      }
+
+      .btn-search {
+        padding: 12px 30px;
+        background: #3498db;
+        color: white;
+        border: none;
+        border-radius: 6px;
+        font-size: 15px;
+        font-weight: 600;
+        cursor: pointer;
+        transition: background 0.3s;
+      }
+
+      .btn-search:hover {
+        background: #2980b9;
+      }
+
+      .btn-back {
+        padding: 10px 20px;
+        background: #95a5a6;
+        color: white;
+        border: none;
+        border-radius: 6px;
+        font-size: 14px;
+        cursor: pointer;
+        transition: background 0.3s;
+        margin-bottom: 20px;
+        display: inline-block;
+      }
+
+      .btn-back:hover {
+        background: #7f8c8d;
+      }
+
+      /* Result Section */
+      .result-section {
+        display: none;
+        background: white;
+        border-radius: 12px;
+        padding: 30px;
+        box-shadow: 0 4px 20px rgba(0, 0, 0, 0.1);
+      }
+
+      .result-section.active {
+        display: block;
+        animation: slideUp 0.4s ease;
+      }
+
+      @keyframes slideUp {
+        from {
+          opacity: 0;
+          transform: translateY(20px);
+        }
+        to {
+          opacity: 1;
+          transform: translateY(0);
+        }
+      }
+
+      /* Header Info */
+      .tracking-header {
+        border-bottom: 2px solid #ecf0f1;
+        padding-bottom: 20px;
+        margin-bottom: 25px;
+      }
+
+      .tracking-header h3 {
+        color: #2c3e50;
+        font-size: 22px;
+        margin-bottom: 10px;
+      }
+
+      .do-number {
+        color: #3498db;
+        font-weight: 600;
+        font-size: 18px;
+      }
+
+      /* Status Info Cards */
+      .info-grid {
+        display: grid;
+        grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+        gap: 15px;
+        margin-bottom: 30px;
+      }
+
+      .info-card {
+        background: #f8f9fa;
+        padding: 15px;
+        border-radius: 8px;
+        border-left: 4px solid #3498db;
+      }
+
+      .info-label {
+        font-size: 12px;
+        color: #7f8c8d;
+        text-transform: uppercase;
+        margin-bottom: 5px;
+      }
+
+      .info-value {
+        font-size: 16px;
+        color: #2c3e50;
+        font-weight: 600;
+      }
+
+      /* Progress Bar */
+      .progress-section {
+        margin: 30px 0;
+      }
+
+      .progress-section h4 {
+        color: #2c3e50;
+        margin-bottom: 15px;
+        font-size: 18px;
+      }
+
+      .progress-container {
+        background: #ecf0f1;
+        height: 30px;
+        border-radius: 15px;
+        overflow: hidden;
+        position: relative;
+      }
+
+      .progress-bar {
+        height: 100%;
+        background: linear-gradient(90deg, #3498db, #2ecc71);
+        border-radius: 15px;
+        transition: width 1s ease;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        color: white;
+        font-weight: 600;
+        font-size: 14px;
+      }
+
+      .status-badge {
+        display: inline-block;
+        padding: 8px 16px;
+        border-radius: 20px;
+        font-size: 14px;
+        font-weight: 600;
+        margin-top: 10px;
+      }
+
+      .status-dalam-perjalanan {
+        background: #fff3cd;
+        color: #856404;
+      }
+
+      .status-dikirim {
+        background: #d1ecf1;
+        color: #0c5460;
+      }
+
+      .status-selesai {
+        background: #d4edda;
+        color: #155724;
+      }
+
+      /* Timeline */
+      .timeline-section {
+        margin-top: 30px;
+      }
+
+      .timeline-section h4 {
+        color: #2c3e50;
+        margin-bottom: 20px;
+        font-size: 18px;
+      }
+
+      .timeline {
+        position: relative;
+        padding-left: 40px;
+      }
+
+      .timeline::before {
+        content: "";
+        position: absolute;
+        left: 10px;
+        top: 0;
+        bottom: 0;
+        width: 3px;
+        background: #e0e0e0;
+      }
+
+      .timeline-item {
+        position: relative;
+        padding-bottom: 25px;
+      }
+
+      .timeline-item:last-child {
+        padding-bottom: 0;
+      }
+
+      .timeline-dot {
+        position: absolute;
+        left: -34px;
+        top: 0;
+        width: 20px;
+        height: 20px;
+        border-radius: 50%;
+        background: #3498db;
+        border: 3px solid white;
+        box-shadow: 0 0 0 2px #3498db;
+      }
+
+      .timeline-item:first-child .timeline-dot {
+        background: #2ecc71;
+        box-shadow: 0 0 0 2px #2ecc71;
+      }
+
+      .timeline-content {
+        background: #f8f9fa;
+        padding: 15px;
+        border-radius: 8px;
+      }
+
+      .timeline-time {
+        font-size: 13px;
+        color: #7f8c8d;
+        margin-bottom: 5px;
+      }
+
+      .timeline-text {
+        color: #2c3e50;
+        font-size: 14px;
+        line-height: 1.5;
+      }
+
+      /* Empty State */
+      .empty-state {
+        text-align: center;
+        padding: 60px 20px;
+        color: #7f8c8d;
+      }
+
+      .empty-state-icon {
+        font-size: 80px;
+        margin-bottom: 20px;
+      }
+
+      .empty-state h3 {
+        color: #2c3e50;
+        margin-bottom: 10px;
+      }
+
+      /* Responsive */
+      @media (max-width: 768px) {
+        .search-form {
+          flex-direction: column;
+        }
+
+        .btn-search {
+          width: 100%;
+        }
+
+        .info-grid {
+          grid-template-columns: 1fr;
+        }
+      }
+    </style>
+  </head>
+  <body>
+    <!-- Header -->
+    <header class="site-header">
+      <div class="container">
+        <div class="header-content">
+          <div class="logo">
+            <h2>SITTA - Universitas Terbuka</h2>
+            <p>Sistem Informasi Pemesanan Bahan Ajar</p>
+          </div>
+        </div>
+      </div>
+    </header>
+
+    <!-- Main Content -->
+    <main class="tracking-wrapper">
+      <div class="tracking-container">
+        <button class="btn-back" onclick="navigateTo('dashboard.html')">← Kembali ke Dashboard</button>
+
+        <!-- Search Section -->
+        <section class="search-section">
+          <h2>🚚 Tracking Pengiriman Bahan Ajar</h2>
+          <form class="search-form" onsubmit="searchTracking(event)">
+            <div class="form-group-search">
+              <label for="nomorDO">Nomor Delivery Order (DO)</label>
+              <input type="text" id="nomorDO" placeholder="Contoh: 2023001234" required />
+            </div>
+            <button type="submit" class="btn-search">Cari</button>
+          </form>
+        </section>
+
+        <!-- Result Section -->
+        <section class="result-section" id="resultSection">
+          <!-- Tracking Header -->
+          <div class="tracking-header">
+            <h3>Detail Pengiriman</h3>
+            <p>Nomor DO: <span class="do-number" id="displayDO">-</span></p>
+          </div>
+
+          <!-- Info Grid -->
+          <div class="info-grid">
+            <div class="info-card">
+              <div class="info-label">Nama Penerima</div>
+              <div class="info-value" id="displayNama">-</div>
+            </div>
+            <div class="info-card">
+              <div class="info-label">Ekspedisi</div>
+              <div class="info-value" id="displayEkspedisi">-</div>
+            </div>
+            <div class="info-card">
+              <div class="info-label">Tanggal Kirim</div>
+              <div class="info-value" id="displayTanggal">-</div>
+            </div>
+            <div class="info-card">
+              <div class="info-label">Jenis Paket</div>
+              <div class="info-value" id="displayPaket">-</div>
+            </div>
+            <div class="info-card">
+              <div class="info-label">Total Pembayaran</div>
+              <div class="info-value" id="displayTotal">-</div>
+            </div>
+            <div class="info-card" style="border-left-color: #2ecc71">
+              <div class="info-label">Status Pengiriman</div>
+              <div class="info-value" id="displayStatus">-</div>
+            </div>
+          </div>
+
+          <!-- Progress Bar -->
+          <div class="progress-section">
+            <h4>Progress Pengiriman</h4>
+            <div class="progress-container">
+              <div class="progress-bar" id="progressBar" style="width: 0%">0%</div>
+            </div>
+            <div id="statusBadge"></div>
+          </div>
+
+          <!-- Timeline -->
+          <div class="timeline-section">
+            <h4>Riwayat Perjalanan</h4>
+            <div class="timeline" id="timelineContainer">
+              <!-- Timeline items will be inserted here -->
+            </div>
+          </div>
+        </section>
+      </div>
+    </main>
+
+    <!-- Footer -->
+    <footer class="site-footer">
+      <div class="container">
+        <p>&copy; 2025 Universitas Terbuka. Sistem Informasi Pemesanan Bahan Ajar.</p>
+      </div>
+    </footer>
+
+    <!-- Data JavaScript -->
+    <!-- <script type="text/javascript">
+      var dataTracking = {
+        2023001234: {
+          nomorDO: "2023001234",
+          nama: "Rina Wulandari",
+          status: "Dalam Perjalanan",
+          ekspedisi: "JNE",
+          tanggalKirim: "2025-08-25",
+          paket: "0JKT01",
+          total: "Rp 180.000",
+          perjalanan: [
+            {
+              waktu: "2025-08-25 10:12:20",
+              keterangan: "Penerimaan di Loket: TANGERANG SELATAN. Pengirim: Universitas Terbuka",
+            },
+            {
+              waktu: "2025-08-25 14:07:56",
+              keterangan: "Tiba di Hub: TANGERANG SELATAN",
+            },
+            {
+              waktu: "2025-08-25 16:12:20",
+              keterangan: "Diteruskan ke Kantor Jakarta Selatan",
+            },
+          ],
+        },
+        2023005678: {
+          nomorDO: "2023005678",
+          nama: "Agus Pranoto",
+          status: "Selesai",
+          ekspedisi: "Pos Indonesia",
+          tanggalKirim: "2025-08-25",
+          paket: "0UPBJJBDG",
+          total: "Rp 220.000",
+          perjalanan: [
+            {
+              waktu: "2025-08-25 10:12:20",
+              keterangan: "Penerimaan di Loket: TANGERANG SELATAN. Pengirim: Universitas Terbuka",
+            },
+            {
+              waktu: "2025-08-25 14:07:56",
+              keterangan: "Tiba di Hub: TANGERANG SELATAN",
+            },
+            {
+              waktu: "2025-08-25 16:30:10",
+              keterangan: "Diteruskan ke Kantor Kota Bandung",
+            },
+            {
+              waktu: "2025-08-26 12:15:33",
+              keterangan: "Tiba di Hub: Kota BANDUNG",
+            },
+            {
+              waktu: "2025-08-26 15:06:12",
+              keterangan: "Proses antar ke Cimahi",
+            },
+            {
+              waktu: "2025-08-26 20:00:00",
+              keterangan: "Selesai Antar. Penerima: Agus Pranoto",
+            },
+          ],
+        },
+      };
+    </script> -->
+
+    <script src="./js/data.js"></script>
+
+    <!-- Main JavaScript -->
+    <script src="./js/script.js"></script>
+
+    <script>
+      // Tracking specific functions
+      function searchTracking(event) {
+        event.preventDefault();
+
+        const nomorDO = document.getElementById("nomorDO").value.trim();
+        const data = dataTracking[nomorDO];
+
+        if (data) {
+          displayTrackingResult(data);
+        } else {
+          alert("Nomor DO tidak ditemukan. Silakan periksa kembali nomor yang Anda masukkan.\n\nContoh nomor DO yang tersedia:\n- 2023001234\n- 2023005678");
+          hideResult();
+        }
+      }
+
+      function displayTrackingResult(data) {
+        // Show result section
+        document.getElementById("resultSection").classList.add("active");
+
+        // Fill header info
+        document.getElementById("displayDO").textContent = data.nomorDO;
+        document.getElementById("displayNama").textContent = data.nama;
+        document.getElementById("displayEkspedisi").textContent = data.ekspedisi;
+        document.getElementById("displayTanggal").textContent = formatDate(data.tanggalKirim);
+        document.getElementById("displayPaket").textContent = data.paket;
+        document.getElementById("displayTotal").textContent = data.total;
+        document.getElementById("displayStatus").textContent = data.status;
+
+        // Update progress bar based on status
+        updateProgress(data.status, data.perjalanan.length);
+
+        // Display timeline
+        displayTimeline(data.perjalanan);
+
+        // Scroll to result
+        setTimeout(() => {
+          document.getElementById("resultSection").scrollIntoView({
+            behavior: "smooth",
+            block: "start",
+          });
+        }, 100);
+      }
+
+      function updateProgress(status, itemCount) {
+        const progressBar = document.getElementById("progressBar");
+        const statusBadge = document.getElementById("statusBadge");
+        let percentage = 0;
+        let badgeClass = "";
+
+        if (status === "Dalam Perjalanan") {
+          percentage = 50;
+          badgeClass = "status-dalam-perjalanan";
+        } else if (status === "Dikirim") {
+          percentage = 75;
+          badgeClass = "status-dikirim";
+        } else if (status === "Selesai") {
+          percentage = 100;
+          badgeClass = "status-selesai";
+        }
+
+        // Animate progress bar
+        setTimeout(() => {
+          progressBar.style.width = percentage + "%";
+          progressBar.textContent = percentage + "%";
+        }, 100);
+
+        // Add status badge
+        statusBadge.innerHTML = `<span class="status-badge ${badgeClass}">${status}</span>`;
+      }
+
+      function displayTimeline(perjalanan) {
+        const container = document.getElementById("timelineContainer");
+        container.innerHTML = "";
+
+        perjalanan.forEach((item, index) => {
+          const timelineItem = document.createElement("div");
+          timelineItem.className = "timeline-item";
+          timelineItem.innerHTML = `
+                    <div class="timeline-dot"></div>
+                    <div class="timeline-content">
+                        <div class="timeline-time">${item.waktu}</div>
+                        <div class="timeline-text">${item.keterangan}</div>
+                    </div>
+                `;
+          container.appendChild(timelineItem);
+        });
+      }
+
+      function formatDate(dateString) {
+        const date = new Date(dateString);
+        const options = { year: "numeric", month: "long", day: "numeric" };
+        return date.toLocaleDateString("id-ID", options);
+      }
+
+      function hideResult() {
+        document.getElementById("resultSection").classList.remove("active");
+      }
+
+      function navigateTo(page) {
+        window.location.href = page;
+      }
+    </script>
+  </body>
+</html>

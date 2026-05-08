@@ -1,0 +1,390 @@
+<!doctype html>
+<html lang="id">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Dashboard - SITTA UT</title>
+
+    <!-- External CSS -->
+    <link rel="stylesheet" href="./css/style.css" />
+
+    <!-- Internal CSS untuk Dashboard -->
+    <style>
+      .dashboard-wrapper {
+        background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+        min-height: calc(100vh - 80px);
+        padding: 40px 0;
+      }
+
+      .dashboard-container {
+        max-width: 1200px;
+        margin: 0 auto;
+        padding: 0 20px;
+      }
+
+      /* Welcome Section */
+      .welcome-section {
+        background: white;
+        border-radius: 12px;
+        padding: 30px;
+        margin-bottom: 30px;
+        box-shadow: 0 4px 20px rgba(0, 0, 0, 0.1);
+      }
+
+      .welcome-header {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        margin-bottom: 10px;
+      }
+
+      .greeting {
+        font-size: 28px;
+        color: #2c3e50;
+        font-weight: 600;
+      }
+
+      .user-info {
+        text-align: right;
+      }
+
+      .user-name {
+        font-size: 16px;
+        color: #2c3e50;
+        font-weight: 600;
+      }
+
+      .user-role {
+        font-size: 14px;
+        color: #7f8c8d;
+        margin-top: 2px;
+      }
+
+      .welcome-text {
+        color: #7f8c8d;
+        font-size: 15px;
+        margin-top: 8px;
+      }
+
+      /* Menu Grid */
+      .menu-grid {
+        display: grid;
+        grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+        gap: 25px;
+        margin-bottom: 30px;
+      }
+
+      .menu-card {
+        background: white;
+        border-radius: 12px;
+        padding: 30px;
+        box-shadow: 0 4px 15px rgba(0, 0, 0, 0.08);
+        transition: all 0.3s ease;
+        cursor: pointer;
+        position: relative;
+        overflow: hidden;
+      }
+
+      .menu-card::before {
+        content: "";
+        position: absolute;
+        top: 0;
+        left: 0;
+        width: 100%;
+        height: 4px;
+        background: linear-gradient(90deg, #3498db, #2ecc71);
+        transform: scaleX(0);
+        transition: transform 0.3s ease;
+      }
+
+      .menu-card:hover {
+        transform: translateY(-5px);
+        box-shadow: 0 8px 25px rgba(0, 0, 0, 0.15);
+      }
+
+      .menu-card:hover::before {
+        transform: scaleX(1);
+      }
+
+      .menu-icon {
+        font-size: 48px;
+        margin-bottom: 15px;
+      }
+
+      .menu-title {
+        font-size: 20px;
+        color: #2c3e50;
+        font-weight: 600;
+        margin-bottom: 10px;
+      }
+
+      .menu-description {
+        color: #7f8c8d;
+        font-size: 14px;
+        line-height: 1.5;
+      }
+
+      /* Laporan Dropdown Card */
+      .laporan-card {
+        background: white;
+        border-radius: 12px;
+        padding: 30px;
+        box-shadow: 0 4px 15px rgba(0, 0, 0, 0.08);
+      }
+
+      .laporan-header {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        cursor: pointer;
+        margin-bottom: 15px;
+      }
+
+      .dropdown-arrow {
+        font-size: 20px;
+        transition: transform 0.3s;
+      }
+
+      .dropdown-arrow.active {
+        transform: rotate(180deg);
+      }
+
+      .laporan-submenu {
+        max-height: 0;
+        overflow: hidden;
+        transition: max-height 0.3s ease;
+      }
+
+      .laporan-submenu.active {
+        max-height: 200px;
+      }
+
+      .submenu-item {
+        padding: 15px 20px;
+        margin: 8px 0;
+        background: #f8f9fa;
+        border-radius: 8px;
+        cursor: pointer;
+        transition: all 0.3s;
+        display: flex;
+        align-items: center;
+        gap: 10px;
+      }
+
+      .submenu-item:hover {
+        background: #e9ecef;
+        transform: translateX(5px);
+      }
+
+      /* Logout Button */
+      .logout-btn {
+        background: #e74c3c;
+        color: white;
+        padding: 12px 30px;
+        border: none;
+        border-radius: 6px;
+        cursor: pointer;
+        font-size: 15px;
+        font-weight: 600;
+        transition: background 0.3s;
+        display: block;
+        margin: 20px auto;
+      }
+
+      .logout-btn:hover {
+        background: #c0392b;
+      }
+
+      /* Icons using emoji/unicode */
+      .icon-book::before {
+        content: "📚";
+      }
+      .icon-track::before {
+        content: "🚚";
+      }
+      .icon-report::before {
+        content: "📊";
+      }
+      .icon-history::before {
+        content: "📋";
+      }
+      .icon-submenu::before {
+        content: "📄";
+      }
+    </style>
+  </head>
+
+  <body>
+    <!-- Header -->
+    <header class="site-header">
+      <div class="container">
+        <div class="header-content">
+          <div class="logo">
+            <h2>SITTA - Universitas Terbuka</h2>
+            <p>Sistem Informasi Pemesanan Bahan Ajar</p>
+          </div>
+          <nav>
+            <button class="logout-btn" onclick="handleLogout()" style="margin: 0; display: inline-block">Logout</button>
+          </nav>
+        </div>
+      </div>
+    </header>
+
+    <!-- Main Dashboard -->
+    <main class="dashboard-wrapper">
+      <div class="dashboard-container">
+        <!-- Welcome Section -->
+        <section class="welcome-section">
+          <div class="welcome-header">
+            <div>
+              <h1 class="greeting" id="greetingText">Selamat Datang</h1>
+              <p class="welcome-text" id="welcomeMessage">Kelola sistem pemesanan bahan ajar dengan mudah</p>
+            </div>
+            <div class="user-info">
+              <div class="user-name" id="userName">User</div>
+              <div class="user-role" id="userRole">Role</div>
+              <div class="user-role" id="userLocation">Lokasi</div>
+            </div>
+          </div>
+        </section>
+
+        <!-- Menu Grid -->
+        <section class="menu-grid">
+          <!-- Informasi Bahan Ajar -->
+          <article class="menu-card" onclick="navigateTo('stok.html')">
+            <div class="menu-icon icon-book"></div>
+            <h3 class="menu-title">Informasi Bahan Ajar</h3>
+            <p class="menu-description">Lihat katalog lengkap bahan ajar, stok tersedia, dan detail informasi setiap produk</p>
+          </article>
+
+          <!-- Tracking Pengiriman -->
+          <article class="menu-card" onclick="navigateTo('tracking.html')">
+            <div class="menu-icon icon-track"></div>
+            <h3 class="menu-title">Tracking Pengiriman</h3>
+            <p class="menu-description">Lacak status pengiriman bahan ajar dengan nomor DO secara real-time</p>
+          </article>
+
+          <!-- Histori Transaksi -->
+          <article class="menu-card" onclick="showComingSoon('Histori Transaksi')">
+            <div class="menu-icon icon-history"></div>
+            <h3 class="menu-title">Histori Transaksi</h3>
+            <p class="menu-description">Riwayat lengkap transaksi pemesanan bahan ajar yang telah dilakukan</p>
+          </article>
+        </section>
+
+        <!-- Laporan Section with Dropdown -->
+        <section class="laporan-card">
+          <div class="laporan-header" onclick="toggleLaporanDropdown()">
+            <div>
+              <div class="menu-icon icon-report" style="display: inline-block; margin-right: 15px"></div>
+              <h3 class="menu-title" style="display: inline-block">Laporan</h3>
+            </div>
+            <span class="dropdown-arrow" id="dropdownArrow">▼</span>
+          </div>
+
+          <div class="laporan-submenu" id="laporanSubmenu">
+            <div class="submenu-item" onclick="showComingSoon('Monitoring Progress DO')">
+              <span class="icon-submenu"></span>
+              <div>
+                <strong>Monitoring Progress DO Bahan Ajar</strong>
+                <p style="font-size: 13px; color: #7f8c8d; margin-top: 3px">Pantau status dan progress Delivery Order</p>
+              </div>
+            </div>
+
+            <div class="submenu-item" onclick="showComingSoon('Rekap Bahan Ajar')">
+              <span class="icon-submenu"></span>
+              <div>
+                <strong>Rekap Bahan Ajar</strong>
+                <p style="font-size: 13px; color: #7f8c8d; margin-top: 3px">Rekapitulasi data bahan ajar per periode</p>
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <!-- Logout Button Bottom -->
+        <button class="logout-btn" onclick="handleLogout()">Logout dari Sistem</button>
+      </div>
+    </main>
+
+    <!-- Footer -->
+    <footer class="site-footer">
+      <div class="container">
+        <p>&copy; 2025 Universitas Terbuka. Sistem Informasi Pemesanan Bahan Ajar.</p>
+      </div>
+    </footer>
+
+    <!-- JavaScript -->
+    <script src="./js/script.js"></script>
+
+    <script>
+      // functions untuk Dashboard
+
+      // Cek user sudah login
+      window.onload = function () {
+        checkLogin();
+        displayGreeting();
+        displayUserInfo();
+      };
+
+      function checkLogin() {
+        const currentUser = localStorage.getItem("currentUser");
+        if (!currentUser) {
+          alert("Anda harus login terlebih dahulu");
+          window.location.href = "login.html";
+        }
+      }
+
+      function displayGreeting() {
+        const now = new Date();
+        const hour = now.getHours();
+        let greeting = "";
+
+        if (hour >= 5 && hour < 11) {
+          greeting = "Selamat Pagi";
+        } else if (hour >= 11 && hour < 15) {
+          greeting = "Selamat Siang";
+        } else if (hour >= 15 && hour < 18) {
+          greeting = "Selamat Sore";
+        } else {
+          greeting = "Selamat Malam";
+        }
+
+        document.getElementById("greetingText").textContent = greeting + "! 👋";
+      }
+
+      function displayUserInfo() {
+        const currentUser = JSON.parse(localStorage.getItem("currentUser"));
+        if (currentUser) {
+          document.getElementById("userName").textContent = currentUser.nama;
+          document.getElementById("userRole").textContent = currentUser.role;
+          document.getElementById("userLocation").textContent = currentUser.lokasi;
+        }
+      }
+
+      function navigateTo(page) {
+        window.location.href = page;
+      }
+
+      function toggleLaporanDropdown() {
+        const submenu = document.getElementById("laporanSubmenu");
+        const arrow = document.getElementById("dropdownArrow");
+
+        submenu.classList.toggle("active");
+        arrow.classList.toggle("active");
+      }
+
+      function showComingSoon(feature) {
+        alert(`Fitur "${feature}" sedang dalam pengembangan dan akan segera tersedia.`);
+      }
+
+      function handleLogout() {
+        const confirm = window.confirm("Apakah Anda yakin ingin logout?");
+        if (confirm) {
+          localStorage.removeItem("currentUser");
+          alert("Anda telah logout. Terima kasih!");
+          window.location.href = "login.html";
+        }
+      }
+    </script>
+  </body>
+</html>
